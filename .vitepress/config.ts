@@ -218,7 +218,7 @@ export default defineConfig({
         ],
       },
       {
-        text: 'v2.2.0',
+        text: 'v2.2.1',
         items: [
           { text: 'Release notes', link: 'https://github.com/wickra-lib/wickra/releases' },
           { text: 'Changelog', link: 'https://github.com/wickra-lib/wickra/blob/main/CHANGELOG.md' },
