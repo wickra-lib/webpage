@@ -4,7 +4,7 @@ title: Wickra — streaming-first technical indicators in Rust
 titleTemplate: false
 
 hero:
-  name: "Wickra"
+  name: "Wickra "
   text: "Streaming-first technical indicators."
   tagline: "515 indicators with a Rust core, native Python, Node.js, WASM + C ABI hub → C, C++, C#, Go, Java, R. Same code for backtest and live tick. Install-free."
   image:
@@ -167,6 +167,18 @@ const snippetTabs = [
 
 <InstallTabs :tabs="snippetTabs" />
 
+## Who it is for {#use-cases}
+
+The same indicator object serves three workflows without a code change. For
+**live trading**, the optional Binance Spot WebSocket adapter pushes ticks
+straight into an indicator that updates in constant time, so per-tick latency
+stays flat even after a session has run for hours. For **backtesting**, you can
+replay a full history through that very same struct and trust that batch and
+streaming produce identical output — the equivalence is pinned by
+reference-value tests. For **research**, the Rust core and the Python, Node.js,
+WASM, C, C++, C#, Go, Java and R bindings all share one implementation, so a notebook prototype and a
+production service compute the exact same numbers.
+
 ## Requirements {#requirements}
 
 The minimum supported version per language — prebuilt packages need only the
@@ -216,18 +228,6 @@ Rust kernel. Reproduced on a Windows 11 / AMD Ryzen 9 9950X machine with Rust
 1.92 in release profile — read the values as **relative speedups on identical
 input**, not as an absolute performance contract, since CPU, memory clock, and
 runtime versions all move the absolutes.
-
-### Who streaming-first is for {#use-cases}
-
-The same indicator object serves three workflows without a code change. For
-**live trading**, the optional Binance Spot WebSocket adapter pushes ticks
-straight into an indicator that updates in constant time, so per-tick latency
-stays flat even after a session has run for hours. For **backtesting**, you can
-replay a full history through that very same struct and trust that batch and
-streaming produce identical output — the equivalence is pinned by
-reference-value tests. For **research**, the Rust core and the Python, Node.js,
-WASM, C, C++, C#, Go, Java and R bindings all share one implementation, so a notebook prototype and a
-production service compute the exact same numbers.
 
 ## The Wickra ecosystem {#ecosystem}
 
@@ -311,5 +311,46 @@ re-exported by every binding, and pinned by reference-value tests.
 | Price Statistics | Typical Price, Median Price, Weighted Close, Linear Regression, LR Slope, Z-Score, LR Angle |
 
 [See the full per-indicator deep-dives in the docs →](https://docs.wickra.org/Indicators-Overview)
+
+## Frequently asked {#faq}
+
+### Does installing Wickra need a compiler or NumPy?
+
+No. Python, Node.js, Rust, WASM, C#, Java and C ship prebuilt — `pip install
+wickra` works on Windows without a C toolchain and pulls no third-party
+package, not even NumPy. Go (cgo) and R build against a C compiler.
+
+### Do batch and streaming give the same numbers?
+
+Yes. Feeding prices one by one or handing over the whole series gives the same
+values, the same warmup and the same NaN profile; reference-value tests pin it.
+
+### Do all the languages compute the same values?
+
+Yes. Every indicator is implemented once in Rust and replayed through all ten
+languages against the Rust core's golden fixtures in CI, bit for bit.
+
+### How do I move over from TA-Lib?
+
+The [TA-Lib migration guide](https://docs.wickra.org/TA-Lib-Migration) maps
+TA-Lib's function names and arguments to Wickra's indicators.
+
+### Is Wickra a trading system?
+
+No. It is an indicator library: its values are deterministic transforms of the
+input data, not financial advice, and any live use is at your own risk.
+
+## Support and maintainers {#support}
+
+Wickra is maintained by [kingchenc](https://github.com/kingchenc) and developed
+in the open at [wickra-lib](https://github.com/wickra-lib). Questions, bugs and
+feature requests go to the
+[issue tracker](https://github.com/wickra-lib/wickra/issues); security problems
+are reported privately as described on the [security page](/security). Every
+release is tagged and published by CI from the same pipeline to crates.io, PyPI,
+npm, NuGet, Maven Central, the Go module proxy and r-universe, with its changes
+in the [changelog](https://github.com/wickra-lib/wickra/blob/main/CHANGELOG.md).
+The code is dual-licensed under MIT or Apache-2.0. More on the project and the
+choices behind it on the [about page](/about).
 
 </div>

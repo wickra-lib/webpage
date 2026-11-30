@@ -4,3 +4,6 @@
 # request for the old og-banner.png (cached social-share previews, external
 # links) to the current WebP asset instead of serving a stale PNG.
 /og-banner.png  /og-banner.webp  301
+# /api and /api/ have no page of their own; Search Console found them as 404s.
+/api   /api/rust  301
+/api/  /api/rust  301

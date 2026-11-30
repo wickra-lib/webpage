@@ -1,6 +1,7 @@
 ---
-title: WASM API
-description: Wickra in the browser — wickra-wasm runs the same Rust kernel everywhere, no server roundtrip.
+title: "Wickra for WebAssembly — technical indicators in the browser"
+titleTemplate: false
+description: "wickra-wasm: 515 streaming technical indicators compiled to WebAssembly — npm install, await init(), RSI/MACD/Bollinger in the browser with no server."
 ---
 
 # WASM (browser, bundler, Node)
@@ -66,6 +67,55 @@ const macd = new MACD(12, 26, 9)
 const flat = macd.batch(prices)
 // access column i with flat[3 * tick + i]
 ```
+
+## Candle-input indicators
+
+Indicators that read a bar take its fields as arguments — ATR, for example,
+the high, low and close, as the repository's
+[backtest example](https://github.com/wickra-lib/wickra/blob/main/examples/wasm/backtest.html) feeds it:
+
+```javascript
+const atr = new ATR(14)
+for (let i = 0; i < closes.length; i++) {
+  const v = atr.update(highs[i], lows[i], closes[i])   // null during warmup
+}
+```
+
+## Caller buffers and the fast batch
+
+The single-output indicators (and MACD, Bollinger Bands, ATR, the Chaikin
+oscillator and Pearson correlation) add three methods to `batch`:
+
+```javascript
+const out = new Float64Array(prices.length)
+new SMA(20).batchInto(prices, out)            // batch() into a reused buffer
+const fast = new EMA(20).batchFast(prices)    // the opt-in fast batch
+new EMA(20).batchFastInto(prices, out)
+```
+
+`batchFast` runs a kernel where the indicator has one (moving averages, RSI,
+ATR, MACD, Bollinger and more). It reassociates the arithmetic, so each value
+agrees with `batch` to within a few units in the last place rather than bit for
+bit; NaN placement and length are identical. MACD and Bollinger Bands write flat
+rows (`n * 3` and `n * 4` values), and a buffer of the wrong length is refused
+before anything is consumed.
+
+## Types at the boundary
+
+| JavaScript | What it carries |
+|---|---|
+| `number` or `null` from `update` | one value; `null` while the indicator warms up |
+| object or `null` from a multi-output `update` | named fields in camelCase (`{ macd, signal, histogram }`) |
+| `Float64Array` from `batch` | one value per input, `NaN` at the warmup positions |
+| flat `Float64Array` from a multi-output `batch` | the fields row by row, `k * n` values |
+| thrown `Error` | an invalid parameter, such as a zero period |
+
+## Runnable browser examples
+
+The repository's [`examples/wasm/`](https://github.com/wickra-lib/wickra/tree/main/examples/wasm)
+are plain HTML pages: a streaming dashboard, a backtest over OHLCV, multi-timeframe
+resampling, a panel of assets across Web Workers, three strategies (RSI mean
+reversion, MACD + ADX, Bollinger squeeze) and a live Binance feed.
 
 ## Building from source
 

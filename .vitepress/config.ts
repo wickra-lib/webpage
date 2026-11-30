@@ -1,4 +1,6 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { applySeo, faqLd, LANGUAGES, sitemapItems, type SeoSite } from './seo'
 import wasm from 'vite-plugin-wasm'
 import topLevelAwait from 'vite-plugin-top-level-await'
 
@@ -14,11 +16,18 @@ const structuredData = {
       name: 'Wickra',
       url: 'https://wickra.org/',
       logo: 'https://wickra.org/wickra-mark.svg',
+      email: 'support@wickra.org',
       sameAs: [
+        'https://github.com/wickra-lib',
         'https://github.com/wickra-lib/wickra',
+        'https://docs.wickra.org/',
         'https://crates.io/crates/wickra',
         'https://pypi.org/project/wickra/',
         'https://www.npmjs.com/package/wickra',
+        'https://www.nuget.org/packages/Wickra',
+        'https://central.sonatype.com/artifact/org.wickra/wickra',
+        'https://pkg.go.dev/github.com/wickra-lib/wickra-go/v2',
+        'https://wickra-lib.r-universe.dev',
       ],
     },
     {
@@ -37,10 +46,27 @@ const structuredData = {
   ],
 }
 
+// Per-page canonical, description (<= 155 characters), og/twitter tags and
+// JSON-LD; see seo.ts. The API pages carry their own titles in frontmatter.
+const SEO: SeoSite = {
+  host: 'https://wickra.org',
+  name: 'Wickra',
+  software: 'https://wickra.org/#software',
+  crumbs: (rel, _page, title, url) => {
+    const lang = LANGUAGES[rel.match(/^api\/([\w-]+)\.md$/)?.[1] ?? '']
+    return lang ? [{ name: 'API', url: 'https://wickra.org/api/rust' }, { name: lang, url }] : [{ name: title, url }]
+  },
+  // The home page's "Frequently asked" questions as FAQPage data.
+  extraLd: (rel, _page, src) => {
+    const faq = rel === 'index.md' ? faqLd(src, 3) : undefined
+    return faq ? [faq] : []
+  },
+}
+
 export default defineConfig({
   title: 'Wickra',
   description:
-    'Streaming-first technical indicators. Native Rust, Python, Node.js, WASM + C ABI hub → C, C++, C#, Go, Java, R — 515 indicators, install-free. Same code for backtest and live tick.',
+    'Streaming-first technical indicators: 515 indicators from one Rust core, native in Python, Node.js, WASM, C, C++, C#, Go, Java and R — backtest and live.',
   lang: 'en-US',
   cleanUrls: true,
 
@@ -52,7 +78,7 @@ export default defineConfig({
   // Sitemap is emitted into the build output by VitePress' built-in generator
   // (no extra dependency); CF Pages serves dist/sitemap.xml at the domain root.
   // robots.txt points discovery here.
-  sitemap: { hostname: 'https://wickra.org' },
+  sitemap: { hostname: 'https://wickra.org', transformItems: sitemapItems },
 
   // README.md is repo documentation, not a site page — keep it out of the build
   // so it never becomes a /README route or a stray sitemap entry.
@@ -73,37 +99,26 @@ export default defineConfig({
     ['link', { rel: 'manifest', href: '/site.webmanifest' }],
     ['meta', { name: 'theme-color', content: '#0ea5e9' }],
     ['meta', { property: 'og:type', content: 'website' }],
-    ['meta', { property: 'og:title', content: 'Wickra — streaming-first technical indicators' }],
-    [
-      'meta',
-      {
-        property: 'og:description',
-        content:
-          '515 indicators with a Rust core and Python / Node.js / WASM / C / C++ / C# / Go / Java / R bindings. Same code for backtest and live tick. Install-free.',
-      },
-    ],
-    ['meta', { property: 'og:image', content: 'https://wickra.org/og-banner.webp' }],
+    // og:title / og:description / twitter:* are per page (seo.ts). The social
+    // card is 1200x630; the large og-banner.webp stays for READMEs that embed it.
+    ['meta', { property: 'og:image', content: 'https://wickra.org/og-card.jpg' }],
+    ['meta', { property: 'og:image:type', content: 'image/jpeg' }],
+    ['meta', { property: 'og:image:width', content: '1200' }],
+    ['meta', { property: 'og:image:height', content: '630' }],
+    ['meta', { property: 'og:image:alt', content: 'Wickra — streaming-first technical indicators.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:image', content: 'https://wickra.org/og-banner.webp' }],
+    ['meta', { name: 'twitter:image', content: 'https://wickra.org/og-card.jpg' }],
+    ['meta', { name: 'twitter:image:alt', content: 'Wickra — streaming-first technical indicators.' }],
     ['script', { type: 'application/ld+json' }, JSON.stringify(structuredData)],
   ],
 
-  // VitePress emits neither a canonical link nor a per-page og:url on its own;
-  // derive both from each page's path so every URL self-references its clean,
-  // apex-domain canonical (consistent with `cleanUrls: true`).
-  transformPageData(pageData) {
-    const path = pageData.relativePath.replace(/(?:index)?\.md$/, '')
-    const canonical = `https://wickra.org/${path}`
-    pageData.frontmatter.head ??= []
-    pageData.frontmatter.head.push(
-      ['link', { rel: 'canonical', href: canonical }],
-      ['meta', { property: 'og:url', content: canonical }],
-    )
+  transformPageData(pageData, ctx) {
+    applySeo(pageData, ctx, SEO)
   },
 
   themeConfig: {
     siteTitle: 'Wickra',
-    logo: { src: '/wickra-mark.svg', alt: 'Wickra' },
+    logo: { src: '/wickra-mark.svg', alt: 'Wickra', width: 30, height: 30 },
 
     // Shared top-level nav, kept 1:1 with the docs site (docs.wickra.org).
     // On-site targets are relative (SPA navigation); targets that live on the
@@ -118,30 +133,30 @@ export default defineConfig({
       {
         text: 'Quickstart',
         items: [
-          { text: 'Rust', link: 'https://docs.wickra.org/Quickstart-Rust' },
-          { text: 'Python', link: 'https://docs.wickra.org/Quickstart-Python' },
-          { text: 'Node', link: 'https://docs.wickra.org/Quickstart-Node' },
-          { text: 'WASM', link: 'https://docs.wickra.org/Quickstart-WASM' },
-          { text: 'C', link: 'https://docs.wickra.org/Quickstart-C' },
-          { text: 'C#', link: 'https://docs.wickra.org/Quickstart-CSharp' },
-          { text: 'Go', link: 'https://docs.wickra.org/Quickstart-Go' },
-          { text: 'Java', link: 'https://docs.wickra.org/Quickstart-Java' },
-          { text: 'R', link: 'https://docs.wickra.org/Quickstart-R' },
+          { text: 'Rust quickstart', link: 'https://docs.wickra.org/Quickstart-Rust' },
+          { text: 'Python quickstart', link: 'https://docs.wickra.org/Quickstart-Python' },
+          { text: 'Node quickstart', link: 'https://docs.wickra.org/Quickstart-Node' },
+          { text: 'WASM quickstart', link: 'https://docs.wickra.org/Quickstart-WASM' },
+          { text: 'C quickstart', link: 'https://docs.wickra.org/Quickstart-C' },
+          { text: 'C# quickstart', link: 'https://docs.wickra.org/Quickstart-CSharp' },
+          { text: 'Go quickstart', link: 'https://docs.wickra.org/Quickstart-Go' },
+          { text: 'Java quickstart', link: 'https://docs.wickra.org/Quickstart-Java' },
+          { text: 'R quickstart', link: 'https://docs.wickra.org/Quickstart-R' },
         ],
       },
       { text: 'Indicators', link: 'https://docs.wickra.org/Indicators-Overview' },
       {
         text: 'API',
         items: [
-          { text: 'Rust', link: '/api/rust' },
-          { text: 'Python', link: '/api/python' },
-          { text: 'Node', link: '/api/node' },
-          { text: 'WASM', link: '/api/wasm' },
-          { text: 'C', link: '/api/c' },
-          { text: 'C#', link: '/api/csharp' },
-          { text: 'Go', link: '/api/go' },
-          { text: 'Java', link: '/api/java' },
-          { text: 'R', link: '/api/r' },
+          { text: 'Rust API', link: '/api/rust' },
+          { text: 'Python API', link: '/api/python' },
+          { text: 'Node API', link: '/api/node' },
+          { text: 'WASM API', link: '/api/wasm' },
+          { text: 'C API', link: '/api/c' },
+          { text: 'C# API', link: '/api/csharp' },
+          { text: 'Go API', link: '/api/go' },
+          { text: 'Java API', link: '/api/java' },
+          { text: 'R API', link: '/api/r' },
         ],
       },
       {
@@ -233,15 +248,15 @@ export default defineConfig({
         {
           text: 'Bindings',
           items: [
-            { text: 'Rust', link: '/api/rust' },
-            { text: 'Python', link: '/api/python' },
-            { text: 'Node', link: '/api/node' },
-            { text: 'WASM', link: '/api/wasm' },
-            { text: 'C', link: '/api/c' },
-            { text: 'C#', link: '/api/csharp' },
-            { text: 'Go', link: '/api/go' },
-            { text: 'Java', link: '/api/java' },
-            { text: 'R', link: '/api/r' },
+            { text: 'Rust API', link: '/api/rust' },
+            { text: 'Python API', link: '/api/python' },
+            { text: 'Node API', link: '/api/node' },
+            { text: 'WASM API', link: '/api/wasm' },
+            { text: 'C API', link: '/api/c' },
+            { text: 'C# API', link: '/api/csharp' },
+            { text: 'Go API', link: '/api/go' },
+            { text: 'Java API', link: '/api/java' },
+            { text: 'R API', link: '/api/r' },
           ],
         },
         {
@@ -278,11 +293,23 @@ export default defineConfig({
   },
 
   markdown: {
+    // No permalink anchor in the H1: its zero-width-space symbol became part of
+    // the heading text that search engines read.
+    anchor: { level: [2, 3, 4, 5, 6] },
     theme: { light: 'github-light', dark: 'github-dark' },
     lineNumbers: false,
   },
 
   vite: {
+    resolve: {
+      // The home page's root as a <main> landmark (theme/HomeMain.vue).
+      alias: [
+        {
+          find: /^.*\/VPHome\.vue$/,
+          replacement: fileURLToPath(new URL('./theme/HomeMain.vue', import.meta.url)),
+        },
+      ],
+    },
     // wickra-wasm is a wasm-pack `--target bundler` build: its JS glue does
     // `import * as wasm from './wickra_wasm_bg.wasm'` and expects the bundler
     // to instantiate the module and expose its exports. vite-plugin-wasm does
