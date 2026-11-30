@@ -70,6 +70,13 @@ export default defineConfig({
   lang: 'en-US',
   cleanUrls: true,
 
+  // VitePress prefetches the page chunk of every link in view
+  // (/assets/<page>.md.<hash>.js). With Cloudflare's Speed Brain on, a prefetch
+  // that misses the edge cache is answered 503, and Search Console counted those
+  // as server errors on 40 % of Googlebot's requests. Pages load their chunk on
+  // navigation instead.
+  router: { prefetchLinks: false },
+
   // Served at the domain root (wickra.org via Cloudflare Pages), so the base is
   // '/'. Do NOT reintroduce a '/<repo>/' sub-path — that was only needed for the
   // old GitHub Pages preview.
