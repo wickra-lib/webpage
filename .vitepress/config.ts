@@ -17,6 +17,12 @@ const structuredData = {
       url: 'https://wickra.org/',
       logo: 'https://wickra.org/wickra-mark.svg',
       email: 'support@wickra.org',
+      founder: {
+        '@type': 'Person',
+        name: 'kingchenc',
+        url: 'https://github.com/kingchenc',
+        sameAs: ['https://github.com/kingchenc'],
+      },
       sameAs: [
         'https://github.com/wickra-lib',
         'https://github.com/wickra-lib/wickra',
