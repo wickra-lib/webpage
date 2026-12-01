@@ -1,6 +1,7 @@
 ---
-title: Python API
-description: Wickra in Python — pip install wickra with zero third-party deps (not even NumPy), array.array batch, streaming, and a native Binance live feed.
+title: "Wickra for Python — technical indicators, TA-Lib alternative"
+titleTemplate: false
+description: "Wickra for Python: pip install wickra — 515 technical indicators as abi3 wheels, streaming and batch without NumPy or a C toolchain, TA-Lib names mapped."
 ---
 
 # Python

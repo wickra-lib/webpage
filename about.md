@@ -1,6 +1,7 @@
 ---
-title: About
-description: What Wickra is, the design choices behind it, and why it exists — a streaming-first technical-analysis library with a Rust core and bindings for 10 languages (Python, Node.js, WASM, plus a C ABI for C, C++, C#, Go, Java, R).
+title: "About Wickra — streaming-first technical indicators library"
+titleTemplate: false
+description: "What Wickra is and why it exists: one Rust core for 515 streaming technical indicators, native in ten languages, the same code for backtest and live."
 ---
 
 # About Wickra
@@ -76,6 +77,23 @@ it, redistribute it, commercially or not. Issues and pull requests are welcome.
   [Maven Central](https://central.sonatype.com/artifact/org.wickra/wickra) ·
   [Go module](https://pkg.go.dev/github.com/wickra-lib/wickra-go/v2) ·
   [r-universe](https://wickra-lib.r-universe.dev)
+
+## Maintainers and contact
+
+Wickra is maintained by [kingchenc](https://github.com/kingchenc). Questions,
+bug reports and feature requests go to the
+[issue tracker](https://github.com/wickra-lib/wickra/issues); anything else to
+**[support@wickra.org](mailto:support@wickra.org)**. Security problems are
+reported privately — see the [security policy](/security).
+
+## How a release happens
+
+Every change lands through a pull request with signed commits and a full CI run
+across all ten languages. A release is a signed version tag: CI then builds and
+publishes the same version to crates.io, PyPI, npm, NuGet, Maven Central, the
+Go module proxy and r-universe in one pipeline, and records it in the
+[changelog](https://github.com/wickra-lib/wickra/blob/main/CHANGELOG.md) and the
+[release notes](https://github.com/wickra-lib/wickra/releases).
 
 ## Disclaimer
 

@@ -1,6 +1,7 @@
 ---
-title: Node API
-description: Wickra in Node — npm install wickra, ESM imports, batch + streaming, live Binance feed via the trading example.
+title: "Wickra for Node.js — streaming technical indicators"
+titleTemplate: false
+description: "Wickra for Node.js: npm install wickra — 515 technical indicators as native N-API modules, ESM imports, streaming and batch over Float64Array."
 ---
 
 # Node

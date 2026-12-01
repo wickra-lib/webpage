@@ -1,6 +1,7 @@
 ---
-title: Rust API
-description: Wickra in Rust — cargo add wickra, the Indicator trait, batch + streaming, and the optional live Binance feed.
+title: "Wickra for Rust — streaming technical indicators crate"
+titleTemplate: false
+description: "Wickra for Rust: cargo add wickra — 515 O(1) streaming technical indicators, batch and tick-by-tick from the same struct, no unsafe, no system deps."
 ---
 
 # Rust

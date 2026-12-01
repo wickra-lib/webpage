@@ -17,14 +17,67 @@ Wickra implements each indicator once in Rust as a state machine, then re-export
 - [Quickstart: Java](https://docs.wickra.org/Quickstart-Java): `org.wickra:wickra` on Maven Central and idiomatic Java indicator classes over the C ABI via the Java FFM API.
 - [Quickstart: R](https://docs.wickra.org/Quickstart-R): install the `.Call` binding and idiomatic R indicator constructors over the C ABI.
 - [Streaming vs Batch](https://docs.wickra.org/Streaming-vs-Batch): What the batch/streaming equivalence guarantee actually means.
+- [Warmup Periods](https://docs.wickra.org/Warmup-Periods): How many updates each indicator needs before it reports a value.
+- [Data Layer](https://docs.wickra.org/Data-Layer): CSV reader, tick-to-candle aggregation, resampling, live Binance feed.
+- [Requirements](https://docs.wickra.org/Requirements): Minimum runtime and toolchain per language.
+- [TA-Lib Migration](https://docs.wickra.org/TA-Lib-Migration): TA-Lib function names and arguments mapped to Wickra indicators.
+- [FAQ](https://docs.wickra.org/FAQ): Batch vs streaming, the fast batch, thread safety, non-finite inputs, speed.
+
+## API reference per language
+- [Rust](https://wickra.org/api/rust): The crate, streaming and batch from one struct.
+- [Python](https://wickra.org/api/python): abi3 wheels, streaming and batch, multi-output tuples.
+- [Node.js](https://wickra.org/api/node): Native N-API modules, ESM imports.
+- [WebAssembly](https://wickra.org/api/wasm): wickra-wasm in the browser, bundlers and Node.
+- [C and C++](https://wickra.org/api/c): wickra.h, opaque handles, the wickra.hpp RAII wrapper.
+- [C#](https://wickra.org/api/csharp): IDisposable indicator classes over the C ABI.
+- [Go](https://wickra.org/api/go): The cgo module with New/Update/Batch/Reset/Close.
+- [Java](https://wickra.org/api/java): AutoCloseable classes over the FFM API (Panama), Maven Central.
+- [R](https://wickra.org/api/r): The .Call binding with named-vector multi-output.
 
 ## Site
 - [Live demo](https://wickra.org/demo): Interactive in-browser indicator demo, powered by the WASM build.
-- [Benchmarks](https://wickra.org/benchmarks): Wickra vs. finta, talipp, and pandas-ta, reproducible on your own hardware.
+- [Benchmarks](https://wickra.org/benchmarks): Wickra vs. TA-Lib, tulipy, pandas-ta, finta and talipp in Python, the Rust TA crates kand, ta-rs and yata, and QuanTAlib in .NET — batch and streaming, reproducible on your own hardware.
+- [About](https://wickra.org/about): Design choices, maintainers, the release process.
+- [Security](https://wickra.org/security): How to report a vulnerability privately.
+
+## Try it without installing
+- [live.wickra.org](https://live.wickra.org): All indicators over a real Binance feed, computed in the browser.
+- [backtest-live.wickra.org](https://backtest-live.wickra.org): The backtester compiled to WebAssembly.
+- [playground.wickra.org](https://playground.wickra.org): One strategy spec side by side in Python, Rust, JS and Go.
 
 ## Source and packages
 - [GitHub](https://github.com/wickra-lib/wickra): Source, issues, and releases.
 - [crates.io](https://crates.io/crates/wickra): Rust crate.
+- [docs.rs](https://docs.rs/wickra): Rust API reference.
 - [PyPI](https://pypi.org/project/wickra/): Python package.
 - [npm](https://www.npmjs.com/package/wickra): Node package.
-</content>
+- [npm: wickra-wasm](https://www.npmjs.com/package/wickra-wasm): WebAssembly package.
+- [NuGet](https://www.nuget.org/packages/Wickra): .NET package.
+- [Maven Central](https://central.sonatype.com/artifact/org.wickra/wickra): Java package.
+- [Go module](https://pkg.go.dev/github.com/wickra-lib/wickra-go/v2): Go module.
+- [r-universe](https://wickra-lib.r-universe.dev): R package.
+
+## Products built on the core
+- [Exchange](https://exchange.wickra.org): One trading interface across the ten largest venues.
+- [Synth](https://synth.wickra.org): Deterministic synthetic market microstructure from a single seed.
+- [Time Machine](https://timemachine.wickra.org): Rewind the whole market to any moment.
+- [Genome](https://genome.wickra.org): A vector database of the whole market.
+- [Feature Store](https://feature-store.wickra.org): ML-ready feature matrices from market streams.
+- [Backtest](https://backtest.wickra.org): Event-driven backtester; backtest and live are byte-identical.
+- [Screener](https://screener.wickra.org): Scan thousands of symbols against a JSON condition tree.
+- [Darwin](https://darwin.wickra.org): Evolutionary strategy search.
+- [Gym](https://gym.wickra.org): Gymnasium-compatible backtest environment for RL.
+- [Impact](https://impact.wickra.org): Agent-based fills on the historical L2 order book.
+- [Verify](https://verify.wickra.org): Confirm or refute a claimed backtest report.
+- [Proof](https://proof.wickra.org): Proof-of-Backtest with a canonical blake3 hash.
+- [ZK](https://zk.wickra.org): Prove a backtest in zero knowledge.
+- [Strategy-CI](https://strategy-ci.wickra.org): Regression tests for trading strategies.
+- [Benchmark](https://benchmark.wickra.org): A reproducible, golden-verified backtest benchmark suite.
+- [Terminal](https://terminal.wickra.org): Streaming trading terminal with TUI and Web renderers.
+- [X-Ray](https://xray.wickra.org): Market microstructure explorer.
+- [Radar](https://radar.wickra.org): Real-time derivatives signal scanner.
+- [Copilot](https://copilot.wickra.org): Local market copilot grounded in microstructure.
+- [Shazam](https://shazam.wickra.org): Match current microstructure against history.
+- [Compile](https://compile.wickra.org): Compile a strategy spec into a standalone deployable.
+- [Embed](https://embed.wickra.org): no_std streaming indicators for bare metal and HFT.
+- [Pico](https://pico.wickra.org): The indicator core on a $5 Raspberry Pi Pico.

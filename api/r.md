@@ -1,5 +1,6 @@
 ---
-title: R API
+title: "Wickra for R — streaming technical indicators package"
+titleTemplate: false
 description: Wickra in R — install the .Call binding, indicator constructors with update/batch/reset, batch + streaming, and named-vector multi-output over the C ABI.
 ---
 

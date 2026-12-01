@@ -1,5 +1,6 @@
 ---
-title: Live demo
+title: "Wickra live demo — technical indicators in your browser"
+titleTemplate: false
 description: Run any Wickra indicator over a generated price series — straight in your browser, powered by the wickra-wasm bundle from npm.
 ---
 

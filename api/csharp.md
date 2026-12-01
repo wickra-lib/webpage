@@ -1,6 +1,7 @@
 ---
-title: C# API
-description: Wickra in C# — dotnet add package Wickra, idiomatic IDisposable indicator classes, batch + streaming, and nullable record-struct multi-output over the C ABI.
+title: "Wickra for C# and .NET — streaming technical indicators"
+titleTemplate: false
+description: "Wickra for C#: dotnet add package Wickra — 515 indicators as IDisposable classes, batch and streaming, record-struct multi-output over the C ABI."
 ---
 
 # C#

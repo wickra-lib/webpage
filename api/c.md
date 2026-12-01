@@ -1,6 +1,7 @@
 ---
-title: C API
-description: Wickra in C / C++ — link the generated wickra.h, the five-function opaque-handle shape, batch + streaming, and the wickra.hpp RAII wrapper.
+title: "Wickra for C and C++ — technical indicators over a C ABI"
+titleTemplate: false
+description: "Wickra for C and C++: wickra.h and the wickra.hpp RAII wrapper over a prebuilt library — 515 indicators, opaque handles, batch and streaming."
 ---
 
 # C / C++

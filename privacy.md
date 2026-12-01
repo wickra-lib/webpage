@@ -1,6 +1,7 @@
 ---
-title: Privacy
-description: Wickra's privacy policy — no cookies, no analytics, no tracking. What technical data the static host processes, and your rights under the Swiss FADP and the GDPR.
+title: "Wickra privacy policy — no cookies, no tracking"
+titleTemplate: false
+description: "Wickra's privacy policy: no cookies, no analytics, no tracking — what the static host processes and your rights under the Swiss FADP and the GDPR."
 ---
 
 # Privacy Policy

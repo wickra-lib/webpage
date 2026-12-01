@@ -1,6 +1,7 @@
 ---
-title: Go API
-description: Wickra in Go — go get the cgo binding, idiomatic indicator types with New/Update/Batch/Reset/Close, batch + streaming, and (value, ok) multi-output over the C ABI.
+title: "Wickra for Go — technical indicators via cgo"
+titleTemplate: false
+description: "Wickra for Go: go get the cgo module — 515 indicators with New/Update/Batch/Reset/Close, batch and streaming, (value, ok) multi-output."
 ---
 
 # Go

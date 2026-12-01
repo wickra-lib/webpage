@@ -1,6 +1,7 @@
 ---
-title: Benchmarks
-description: Wickra vs. the Python TA ecosystem (TA-Lib, tulipy, pandas-ta, finta, talipp), the other Rust TA crates (kand, ta-rs, yata) and QuanTAlib in .NET across batch and streaming workloads — reproducible on your own hardware via the bench scripts.
+title: "Benchmarks — Wickra vs TA-Lib, talipp, pandas-ta and Rust TA"
+titleTemplate: false
+description: "Wickra vs TA-Lib, tulipy, pandas-ta, talipp, kand, ta-rs, yata and QuanTAlib — batch and streaming speed, reproducible with the bench scripts."
 ---
 
 <script setup>
