@@ -26,9 +26,9 @@ catalogue.
   backtest or one live tick.
 - **One engine, ten languages.** The Rust core ships as a crate, Python wheels,
   a Node native addon and a WASM bundle, plus a C ABI that C, C++, C#, Go, Java
-  and R link against. Identical numbers everywhere — every one of the 515
-  indicators is replayed through all 10 languages and checked bit-for-bit against
-  the Rust reference in CI.
+  and R link against. No language has formulas of its own, and CI replays all 515
+  indicators through each of them against values recorded from the Rust core, to
+  [stated tolerances](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values).
 - **Install-free.** `pip install wickra`, `npm install wickra`,
   `cargo add wickra` — no system dependencies, no C toolchain, no build step.
 - **Safe by construction.** Every `update` validates its input, runs a real

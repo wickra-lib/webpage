@@ -38,13 +38,13 @@ features:
     details: "pip install wickra works on Windows without a C toolchain. So does npm install wickra. And cargo add wickra. Zero system deps — and zero third-party packages, in every language. Not even NumPy."
   - icon: 🧪
     title: 100 % covered
-    details: Reference-value tests for every indicator, plus property tests for the streaming invariants. CI runs 28 checks across three OSes.
+    details: Reference-value tests for every indicator, plus property tests for the streaming invariants. CI runs them on Linux, macOS and Windows.
   - icon: 🔄
     title: batch == streaming
     details: Feed prices one by one or hand the whole vector at once — same numeric output, same warmup, same NaN profile. Pinned by tests.
   - icon: 🌐
-    title: Identical in every language
-    details: All 515 indicators are replayed through all 10 languages (Rust, Python, Node.js, WASM, C, C++, C#, Go, Java, R) and checked bit-for-bit against the Rust reference — golden fixtures, in CI.
+    title: One result in every language
+    details: All 515 indicators are replayed in CI through Rust, Python, Node.js, WASM, C, C++, C#, Go, Java and R and compared with the Rust core's recorded values. 462 are plain IEEE-754 arithmetic with the same bits everywhere; 53 call the platform's math library, whose last bit may differ.
   - icon: 📈
     title: Native data layer
     details: "A CSV candle reader, tick-to-candle aggregator, timeframe resampler, live Binance WebSocket feed and historical REST fetcher — native in all 10 languages, pulling zero third-party packages. No pandas, no ws, no jackson."
@@ -179,7 +179,7 @@ replay a full history through that very same struct and trust that batch and
 streaming produce identical output — the equivalence is pinned by
 reference-value tests. For **research**, the Rust core and the Python, Node.js,
 WASM, C, C++, C#, Go, Java and R bindings all share one implementation, so a notebook prototype and a
-production service compute the exact same numbers.
+production service in another language run the same formulas.
 
 ## Requirements {#requirements}
 
@@ -205,19 +205,20 @@ detail — runtime vs. build-from-source, per-language notes — is on the
 
 ## Why streaming-first matters {#why}
 
-A batch-only library recomputes its full indicator over every historical bar
-each time a new tick arrives. With a 5 000-bar history that's 5 001 work
+A function over an array walks every historical bar again each time a new tick
+arrives. With a 5 000-bar history that's 5 001 steps
 instead of 1. Wickra holds the indicator state in a struct and advances it
 by one update per tick — the cost stays flat as your history grows.
 
-| Library scenario | Cost per tick (5 000-bar history) |
+| RSI(14) from Python | Cost per tick (5 000-bar history) |
 |---|---|
-| Wickra (streaming RSI(14))     | **0.061 µs** ⚡ |
-| talipp     (streaming RSI(14)) | 0.95 µs (16× slower) |
-| TA-Lib     (re-batch RSI(14))  | 298 µs (≈ 4 900× slower at this size) |
+| Wickra, `update`                         | **0.068 µs** ⚡ |
+| talipp, incremental                      | 1.11 µs (16× slower) |
+| TA-Lib 0.6.8, `talib.RSI` called again   | 265 µs (3 900× slower at this size) |
 
-The streaming gap widens linearly with history length — see the
-[benchmark page](/benchmarks) for the full table.
+The gap to the repeated call widens linearly with history length. TA-Lib has
+had a streaming API of its own since its 0.8 line, which keeps state as well and
+is not measured here; the [benchmark page](/benchmarks) has the full table.
 
 ### How the benchmark is measured {#methodology}
 
@@ -329,8 +330,11 @@ values, the same warmup and the same NaN profile; reference-value tests pin it.
 
 ### Do all the languages compute the same values?
 
-Yes. Every indicator is implemented once in Rust and replayed through all ten
-languages against the Rust core's golden fixtures in CI, bit for bit.
+Yes, because there is one implementation, in Rust, which every language calls.
+For the 53 indicators that take a logarithm, a sine or an exponential, the last
+bit can depend on the platform's math library; CI therefore compares each
+language with the Rust core to a tolerance, given in the
+[docs FAQ](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values).
 
 ### How do I move over from TA-Lib?
 
