@@ -61,7 +61,7 @@ feeding any sequence one tick at a time produces the same `Vec` as one
 the second one is ready.
 
 ```rust
-use wickra::{Chain, Ema, Rsi};
+use wickra::{Chain, Ema, Indicator, Rsi};
 
 // RSI(7) on top of EMA(14).
 let mut chain = Chain::new(Ema::new(14)?, Rsi::new(7)?);
@@ -92,14 +92,14 @@ while let Some(event) = stream.next_event().await? {
 The connector reconnects on dropped sockets, applies a read timeout
 and frame-size caps, and tracks a closed flag so a deliberately closed
 stream is not reused. Since `0.2.5`, `BinanceConfig` lets you point at
-Binance Testnet (`wss://testnet.binance.vision`) or tune the timing:
+Binance Testnet (`wss://stream.testnet.binance.vision`) or tune the timing:
 
 ```rust
 use std::time::Duration;
 use wickra_data::live::binance::{BinanceConfig, BinanceKlineStream, Interval};
 
 let cfg = BinanceConfig {
-    base_url: "wss://testnet.binance.vision".into(),
+    base_url: "wss://stream.testnet.binance.vision".into(),
     read_timeout: Duration::from_secs(60),
     ..BinanceConfig::default()
 };
