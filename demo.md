@@ -57,9 +57,8 @@ The chart on this page is ~450 lines of Vue + lightweight-charts; the
 indicator math is one constructor call and `update()` per tick.
 
 ```javascript
-import init, { RSI } from 'wickra-wasm'
+import { RSI } from 'wickra-wasm'
 
-await init()                    // fetches the .wasm bundle
 const rsi = new RSI(14)
 
 for (const price of liveFeed) {

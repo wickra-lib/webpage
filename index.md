@@ -88,9 +88,8 @@ for price in live_feed {
     }
 }`
 
-const wasmCode = `import init, { RSI } from 'wickra-wasm'
+const wasmCode = `import { RSI } from 'wickra-wasm'
 
-await init()
 const rsi = new RSI(14)
 for (const price of liveFeed) {
   const v = rsi.update(price)
@@ -258,7 +257,7 @@ wickra-<name>`, `cargo install wickra-<name>`, …) and has its own site.
 |---|---|
 | [**Backtest**](https://backtest.wickra.org) | Streaming-native, event-driven backtester where a backtest and a live run over the same JSON spec are byte-identical. |
 | [**Screener**](https://screener.wickra.org) | Scan thousands of symbols in parallel against a JSON condition tree over 495 streaming indicators. |
-| [**Darwin**](https://darwin.wickra.org) | Evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space. |
+| [**Darwin**](https://darwin.wickra.org) | Evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the 495-indicator space. |
 | [**Gym**](https://gym.wickra.org) | A Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts. |
 | [**Impact**](https://impact.wickra.org) | The backtester that knows you would have moved the market — agent-based fills on the real historical L2 order book. |
 
