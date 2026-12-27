@@ -78,6 +78,6 @@ Wickra implements each indicator once in Rust as a state machine, then re-export
 - [Radar](https://radar.wickra.org): Real-time derivatives signal scanner.
 - [Copilot](https://copilot.wickra.org): Local market copilot grounded in microstructure.
 - [Shazam](https://shazam.wickra.org): Match current microstructure against history.
-- [Compile](https://compile.wickra.org): Compile a strategy spec into a standalone deployable.
+- [Compile](https://compile.wickra.org): Turn a strategy spec into a ready-to-build Rust project; it carries the spec and does not run it yet.
 - [Embed](https://embed.wickra.org): no_std streaming indicators for bare metal and HFT.
 - [Pico](https://pico.wickra.org): The indicator core on a $5 Raspberry Pi Pico.

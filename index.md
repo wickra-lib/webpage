@@ -285,7 +285,7 @@ wickra-<name>`, `cargo install wickra-<name>`, …) and has its own site.
 
 | Product | What it does |
 |---|---|
-| [**Compile**](https://compile.wickra.org) | Compile a strategy spec into a standalone deployable — a WASM module, a self-contained binary, or a `no_std` artifact. |
+| [**Compile**](https://compile.wickra.org) | Turn a strategy spec into a Rust project that is ready to build — for WebAssembly, as a native program, or as a `no_std` library. |
 | [**Embed**](https://embed.wickra.org) | Allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core. |
 | [**Pico**](https://pico.wickra.org) | The O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross. |
 
