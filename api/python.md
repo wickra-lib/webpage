@@ -6,20 +6,24 @@ description: "Wickra for Python: pip install wickra — 515 technical indicators
 
 # Python
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** Five pytest modules replay the Rust core's fixtures
+> through the wheel, split by what an indicator returns: `test_golden_scalar.py` alone covers
+> 358 of the 515, the others take the multi-output, profile, bar-builder and order-flow
+> families. All values are compared to a relative tolerance
+> ([which one](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 ```bash
 pip install wickra
 ```
 
 **Zero third-party dependencies** — `pip install wickra` pulls nothing else,
-not even NumPy. No system dependencies, no C toolchain. The Rust core ships as a
-pre-built wheel for every Python 3.9–3.13 on Linux, macOS, and Windows
-(x86_64 and aarch64 where the registry has the platform). NumPy is an optional
+not even NumPy. No system dependencies, no C toolchain. The Rust core ships as one
+pre-built `abi3` wheel per platform, for every CPython from 3.9: Linux (glibc and
+musl), macOS and Windows, x86_64 and arm64 each. NumPy is an optional
 extra (`pip install wickra[numpy]`) for zero-copy interop.
 
 - **Latest:** [`wickra 2.2.1`](https://pypi.org/project/wickra/)
-- **Supported Python:** 3.9 / 3.11 / 3.12 / 3.13 (3.10 omitted upstream)
+- **Supported Python:** 3.9 and newer; CI tests 3.9, 3.11, 3.12 and 3.13
 
 ## Batch — TA-Lib-style over a series
 
@@ -51,32 +55,35 @@ import wickra as ta
 
 macd = ta.MACD(12, 26, 9)
 for price in live_feed:
-    out = macd.update(price)            # dict or None
+    out = macd.update(price)            # tuple or None
     if out is not None:
-        print(out["macd"], out["signal"], out["histogram"])
+        line, signal, histogram = out
+        print(line, signal, histogram)
 
 bb = ta.BollingerBands(20, 2.0)
-out = bb.update(price)                  # {"upper", "middle", "lower", "stddev"}
+out = bb.update(price)                  # (upper, middle, lower, stddev) or None
 ```
 
 ## Candle-input indicators
 
-`ATR`, `Stochastic`, and the volume-aware family take a `Candle`-shaped
-dict or tuple:
+`ATR`, `Stochastic`, and the volume-aware family take one whole bar, as a
+6-tuple or a dict:
 
 ```python
 import wickra as ta
 
 atr = ta.ATR(14)
-for c in candles:
-    v = atr.update({"high": c.h, "low": c.l, "close": c.c})
-    if v is not None:
-        ...
+for o, h, l, c, v, ts in candles:
+    value = atr.update((o, h, l, c, v, ts))
+    if value is not None:
+        print(value)
+
+atr.update({"open": 100.0, "high": 102.0, "low": 99.0, "close": 101.0, "volume": 5.0})
 ```
 
-The dict form is the explicit one; tuples (`(o, h, l, c, v, t)`) work
-too and are documented per indicator on the
-[Indicator pages (docs)](https://docs.wickra.org/Indicators-Overview).
+In a dict only `timestamp` may be left out; any other missing key raises
+`ValueError`. `batch` takes the columns an indicator needs instead, as the
+[indicator pages (docs)](https://docs.wickra.org/Indicators-Overview) show.
 
 ## Live trading example
 

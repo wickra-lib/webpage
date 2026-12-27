@@ -6,7 +6,11 @@ description: "Wickra for Node.js: npm install wickra — 515 technical indicator
 
 # Node
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.**
+> [`golden.test.js`](https://github.com/wickra-lib/wickra/blob/main/bindings/node/__tests__/golden.test.js)
+> constructs all 515 classes of the addon from a manifest, feeds them the shared input series
+> under `node --test`, and checks every returned number, object field and bar against the Rust
+> core's output ([how closely](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 ```bash
 npm install wickra
@@ -17,10 +21,8 @@ the right platform subpackage automatically — no `node-gyp`, no
 post-install build step.
 
 - **Latest:** [`wickra 2.2.1`](https://www.npmjs.com/package/wickra)
-- **Supported Node:** 18 LTS and 20 LTS, on Linux x64 / arm64,
-  macOS x64 / arm64, Windows x64.
-  *(Windows ARM64 is tracked but blocked on an npm name-publishing
-  filter — see the release notes for status.)*
+- **Supported Node:** 22 or newer (CI runs 22 and 24), on Linux (glibc),
+  macOS and Windows, x64 and arm64 each.
 
 ## Streaming
 
@@ -59,13 +61,14 @@ const band = bb.update(price)
 
 ## Live Binance example
 
-`examples/node/live_binance.js` pairs `wickra` with the `ws` package
-for a live Binance Spot kline feed:
+[`examples/node/live_binance.js`](https://github.com/wickra-lib/wickra/blob/main/examples/node/live_binance.js)
+runs RSI, MACD and Bollinger Bands on Binance's public kline feed through the
+addon's own `BinanceFeed`, without a WebSocket package. From a checkout with the
+binding built:
 
 ```bash
 cd examples/node
-npm install
-node live_binance.js BTCUSDT 1m
+node live_binance.js --symbol BTCUSDT --interval 1m
 ```
 
 ## More

@@ -29,7 +29,7 @@ pattern markers — it is the same Rust kernel computing it tick by tick.
 1. A pseudo-random walk generates a synthetic **OHLCV candle** stream
    (start = 100), shaped live by the **Volatility** and **Trend**
    sliders.
-2. The wickra-wasm bundle is fetched once (~80 KB gzipped) and the
+2. The wickra-wasm bundle is fetched once (its `.wasm` is about 450 KB gzipped) and the
    indicator class you pick is instantiated.
 3. Every candle is fed into the indicator through its native input —
    close, full OHLC, high/low, or close + volume — in a single O(1)

@@ -6,7 +6,11 @@ description: "Wickra for Go: go get the cgo module — 515 indicators with New/U
 
 # Go
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** `go test` runs
+> [`golden_all_test.go`](https://github.com/wickra-lib/wickra/blob/main/bindings/go/golden_all_test.go):
+> all 515 types, once tick by tick and once through `Batch`, against the CSV files the Rust
+> core wrote. 462 of them must agree to `1e-12`, the 53 that call the C math library to `1e-6`
+> ([why two bounds](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 The Go binding is a cgo shim on the C ABI hub. It links the prebuilt Wickra
 C ABI library and exposes all 515 indicators as idiomatic Go types.
@@ -43,9 +47,9 @@ ready := sma.IsReady()  // false until warmed up
 sma.Reset()
 ```
 
-The alt-chart bar builders (`RenkoBars`, `KagiBars`, …) have no
-`WarmupPeriod` / `IsReady` — a candle can complete 0..n bars, so they have no
-warmup.
+Bar builders are the exception: `RenkoBars.Update` returns a `[]RenkoBrick` with
+as many bricks as the candle closed, often none. With nothing to warm up, they
+carry neither `WarmupPeriod` nor `IsReady`.
 
 ## Streaming
 
@@ -83,8 +87,20 @@ for _, price := range feed {
 }
 ```
 
-Candle-input indicators take OHLCV plus a timestamp, e.g.
-`atr.Update(open, high, low, close, volume, timestamp)`.
+## Indicators over candles
+
+There is no candle struct in the package: the five prices and volumes are
+`float64` arguments, the timestamp an `int64`. The repository's
+[Go backtest](https://github.com/wickra-lib/wickra/blob/main/examples/go/backtest/main.go)
+feeds an ATR from its own `Bar` type:
+
+```go
+atr, _ := wickra.NewAtr(14)
+defer atr.Close()
+for _, b := range bars {
+	lastAtr = atr.Update(b.Open, b.High, b.Low, b.Close, b.Volume, b.Timestamp)
+}
+```
 
 ## More
 

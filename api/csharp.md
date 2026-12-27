@@ -6,7 +6,11 @@ description: "Wickra for C#: dotnet add package Wickra — 515 indicators as IDi
 
 # C#
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** The xUnit class
+> [`GoldenAllTests`](https://github.com/wickra-lib/wickra/blob/main/bindings/csharp/Wickra.Tests/GoldenAllTests.g.cs)
+> holds three facts per indicator: `Update` and `Batch` each match the values recorded from
+> the Rust core, and after `Reset` the same series gives the same doubles again
+> ([tolerances](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 The C# binding is the first language shim on the C ABI hub. It ships on
 NuGet as `Wickra` with the native library prebuilt for every supported platform;
@@ -40,9 +44,9 @@ sma.Reset();
 // freed at the end of the using scope
 ```
 
-The alt-chart bar builders (`RenkoBars`, `KagiBars`, …) have no
-`WarmupPeriod` / `IsReady` — a candle can complete 0..n bars, so they have no
-warmup.
+`RenkoBars`, `KagiBars` and the other bar builders answer with an array —
+`RenkoBrick[]` for a Renko chart, empty while no brick closes — so
+`WarmupPeriod` and `IsReady` do not exist on them.
 
 ## Streaming
 
@@ -81,8 +85,18 @@ foreach (var price in feed)
 }
 ```
 
-Candle-input indicators take OHLCV plus a timestamp, e.g.
-`atr.Update(open, high, low, close, volume, timestamp)`.
+## Indicators over candles
+
+From the repository's [`backtest/Program.cs`](https://github.com/wickra-lib/wickra/blob/main/examples/csharp/backtest/Program.cs),
+whose `Bar` holds one CSV row; the timestamp is a `long`:
+
+```csharp
+using var atr = new Atr(14);
+foreach (var b in bars)
+{
+    lastAtr = atr.Update(b.Open, b.High, b.Low, b.Close, b.Volume, b.Timestamp);
+}
+```
 
 ## More
 

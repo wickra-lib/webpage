@@ -6,7 +6,11 @@ description: "Wickra for Java: 515 technical indicators from Maven Central (org.
 
 # Java
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** JUnit's
+> [`GoldenAllTest`](https://github.com/wickra-lib/wickra/blob/main/bindings/java/src/test/java/org/wickra/GoldenAllTest.java)
+> builds a dynamic test per indicator from the recorded output of the Rust core, for `update`
+> and for `batch`, and replays each series after `reset()` — that second run has to repeat the
+> first one exactly ([tolerances](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 The Java binding is a language shim on the C ABI hub built on the Java
 Foreign Function & Memory API (Panama). It ships on Maven Central as
@@ -53,9 +57,9 @@ try (Sma sma = new Sma(14)) {      // throws IllegalArgumentException on invalid
 } // freed at the end of the try-with-resources scope
 ```
 
-The alt-chart bar builders (`RenkoBars`, `KagiBars`, …) have no
-`warmupPeriod` / `isReady` — a candle can complete 0..n bars, so they have no
-warmup.
+A `RenkoBars` or `KagiBars` is `AutoCloseable` too, but its `update` hands back
+the bars that candle completed, as a `RenkoBrick[]` or `KagiBar[]` of any
+length from zero. `warmupPeriod` and `isReady` are left out there.
 
 ## Streaming
 
@@ -93,9 +97,6 @@ try (MacdIndicator macd = new MacdIndicator(12, 26, 9)) {
     }
 }
 ```
-
-Candle-input indicators take OHLCV plus a timestamp, e.g.
-`atr.update(open, high, low, close, volume, timestamp)`.
 
 ## A complete program
 

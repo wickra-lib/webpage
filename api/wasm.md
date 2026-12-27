@@ -1,46 +1,63 @@
 ---
 title: "Wickra for WebAssembly — technical indicators in the browser"
 titleTemplate: false
-description: "wickra-wasm: 515 streaming technical indicators compiled to WebAssembly — npm install, await init(), RSI/MACD/Bollinger in the browser with no server."
+description: "wickra-wasm: 515 streaming technical indicators compiled to WebAssembly — npm install, import, RSI/MACD/Bollinger in the browser with no server."
 ---
 
 # WASM (browser, bundler, Node)
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** CI compiles the crate with `wasm-pack`, loads the
+> `.wasm` under Node and lets
+> [`golden.test.js`](https://github.com/wickra-lib/wickra/blob/main/bindings/wasm/tests/golden.test.js)
+> drive its 515 classes against the Rust core's recorded output
+> ([tolerances](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
 
 ```bash
 npm install wickra-wasm
 ```
 
 The `wickra-wasm` bundle is the same Rust kernel compiled to
-WebAssembly via `wasm-bindgen`. It runs in the browser (any modern
-one), in bundlers (Vite / webpack / esbuild), and in Node 22+.
+WebAssembly via `wasm-bindgen`, for any modern browser. The npm package is
+wasm-pack's `bundler` build: its entry module imports the `.wasm` file directly,
+so it needs a bundler that resolves such imports.
 
 - **Latest:** [`wickra-wasm 2.2.1`](https://www.npmjs.com/package/wickra-wasm)
-- **Bundle size:** ~80 KB gzipped (JS loader + `.wasm`)
+- **Size:** the `.wasm` with all 515 indicators is 2.0 MB, about 450 KB gzipped
 - **Try it live:** [Demo page](/demo)
 
-## Initialise the module once
+## Import it from a bundler
 
 ```javascript
-import init, { RSI, EMA, MACD, BollingerBands, version } from 'wickra-wasm'
+import { RSI, version } from 'wickra-wasm'
 
-await init()                          // fetches the .wasm binary
 console.log('wickra-wasm v' + version())
+const rsi = new RSI(14)
 ```
 
-The default export is an async `init()` function. In Vite and other
-modern bundlers it resolves the WASM URL for you; in a plain
-`<script type="module">` setup you can pass an explicit URL to
-`init(url)`.
+In Vite that takes `vite-plugin-wasm`, in webpack 5 the `asyncWebAssembly`
+experiment. There is no `init()` to call.
+
+## Without a bundler
+
+Build the `web` target from the repository (see
+[Building from source](#building-from-source)). Its module has a default export
+that fetches the binary and is awaited once:
+
+```html
+<script type="module">
+  import init, { RSI } from './pkg/wickra_wasm.js'
+  await init()
+  const rsi = new RSI(14)
+</script>
+```
 
 ## Streaming RSI in the browser
 
 ```javascript
 const rsi = new RSI(14)
 for (const price of liveFeed) {
-  const v = rsi.update(price)         // null during warmup
-  if (v != null && v > 70) console.log('overbought', v)
+  const v = rsi.update(price)         // undefined during warmup
+  if (v !== undefined && v > 70) console.log('overbought', v)
 }
 ```
 
@@ -49,11 +66,11 @@ for (const price of liveFeed) {
 ```javascript
 const macd = new MACD(12, 26, 9)
 const out = macd.update(price)
-// → { macd, signal, histogram } or null
+// → { macd, signal, histogram } or undefined
 
 const bb = new BollingerBands(20, 2.0)
 const band = bb.update(price)
-// → { upper, middle, lower, stddev } or null
+// → { upper, middle, lower, stddev } or undefined
 ```
 
 ## Batch (`Float64Array`)
@@ -77,7 +94,7 @@ the high, low and close, as the repository's
 ```javascript
 const atr = new ATR(14)
 for (let i = 0; i < closes.length; i++) {
-  const v = atr.update(highs[i], lows[i], closes[i])   // null during warmup
+  const v = atr.update(highs[i], lows[i], closes[i])   // undefined during warmup
 }
 ```
 
@@ -104,8 +121,8 @@ before anything is consumed.
 
 | JavaScript | What it carries |
 |---|---|
-| `number` or `null` from `update` | one value; `null` while the indicator warms up |
-| object or `null` from a multi-output `update` | named fields in camelCase (`{ macd, signal, histogram }`) |
+| `number` or `undefined` from `update` | one value; `undefined` while the indicator warms up |
+| object or `undefined` from a multi-output `update` | named fields in camelCase (`{ macd, signal, histogram }`) |
 | `Float64Array` from `batch` | one value per input, `NaN` at the warmup positions |
 | flat `Float64Array` from a multi-output `batch` | the fields row by row, `k * n` values |
 | thrown `Error` | an invalid parameter, such as a zero period |
@@ -119,15 +136,16 @@ reversion, MACD + ADX, Bollinger squeeze) and a live Binance feed.
 
 ## Building from source
 
-If you want to ship a custom build (e.g. with `--features panic-hook`
-enabled, or scoped to fewer indicators):
+From a checkout of the core, with `wasm-pack` and the `wasm32-unknown-unknown`
+target installed:
 
 ```bash
 wasm-pack build bindings/wasm --target web --release --features panic-hook
 ```
 
-The resulting `pkg/` directory is publishable to npm or vendored
-into your app directly.
+`bindings/wasm/pkg/` then holds the module, the binary and its TypeScript
+types, ready to be served as static files. `--target bundler` gives what npm
+ships, `--target nodejs` a CommonJS module for Node.
 
 ## More
 
