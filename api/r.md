@@ -63,7 +63,7 @@ for (price in feed) {
 
 ```r
 ema <- Ema(20)
-values <- batch(ema, prices) # NA at warmup positions
+values <- batch(ema, prices) # NaN at warmup positions
 ```
 
 ## Multi-output indicators
