@@ -16,9 +16,10 @@ const batch = [
   { label: 'ATR(14)',           wickra: 41.1, wickraFast: 28.1, peers: [{ name: 'TA-Lib', value: 84.4 },  { name: 'tulipy', value: 34.4 }, { name: 'pandas-ta', value: null },  { name: 'finta', value: 3182.6 }] },
 ]
 
-// Python streaming: Wickra vs talipp, the only other incremental peer. The
-// recompute-on-every-tick libraries (TA-Lib/tulipy/pandas-ta/finta) are
-// 1 800–15 400× slower here — too far off-scale for a bar, covered in prose.
+// Python streaming: Wickra vs talipp, the incremental peer that was measured.
+// The array functions called again on every tick (TA-Lib 0.6.8's Function API,
+// tulipy, pandas-ta, finta) are 1 800–15 400× slower here — too far off-scale
+// for a bar, covered in prose.
 const streaming = [
   { label: 'SMA(20)',           wickra: 0.061, unit: 'µs / tick', peers: [{ name: 'talipp', value: 0.537 }] },
   { label: 'EMA(20)',           wickra: 0.064, unit: 'µs / tick', peers: [{ name: 'talipp', value: 0.727 }] },
@@ -111,20 +112,25 @@ runner and uploads the raw reports as artefacts; CI runs the .NET harness's
 ## 1. Streaming — the structural win
 
 Live trading feeds one tick at a time. Wickra updates every indicator
-incrementally, with no pass over the history behind the tick; batch-only
-libraries (TA-Lib, tulipy, finta, pandas-ta) have no incremental API and must
-recompute the whole history on every tick. Only `talipp` (Python), `ta-rs` /
-`yata` (Rust) and QuanTAlib (.NET, section 2) carry real per-tick state. This is
-the gap the library was built to expose.
+incrementally, with no pass over the history behind the tick. A function over an
+array has no such state: called on every tick, it recomputes the whole history,
+and that is how TA-Lib's Function API, tulipy, finta and pandas-ta were measured
+here. `talipp` (Python), `kand`, `ta-rs` and `yata` (Rust) and QuanTAlib (.NET,
+section 2) carry per-tick state and were measured through it.
+
+TA-Lib does too since its 0.8 line: `talib.stream` opens a handle over a history
+and then takes one bar at a time. These runs used the Python package `ta-lib`
+0.6.8, from before that API, so no figure on this page says how fast TA-Lib
+streams.
 
 **Python — per-tick latency** (seed 5 000 bars, then feed 10 000 ticks one at a time):
 
 <BenchmarkBar :rows="streaming" />
 
-Against the only other incremental Python peer Wickra is **9–56× faster**;
-against the recompute-on-every-tick libraries it is **1 800–15 400× faster**
-(`finta` RSI hits 15 400×). tulipy / pandas-ta land in the same recompute
-band as TA-Lib — too far off-scale to chart next to a sub-microsecond bar.
+Against `talipp` Wickra is **9–56× faster**; against an array function called
+again on every tick it is **1 800–15 400× faster** (`finta` RSI hits 15 400×).
+`talib.RSI`, tulipy and pandas-ta lie in that band — too far off-scale to chart
+next to a sub-microsecond bar.
 
 **Rust — per-tick latency** (whole 50 000-bar series, µs, lower = faster):
 
@@ -139,7 +145,7 @@ faked.
 ## 2. Batch — the exact batch, and the opt-in fast one
 
 Whole series in one call, in two forms. **Wickra**'s `batch` is bit for bit what
-streaming gives — a guarantee none of the other libraries keep. **Wickra fast**
+streaming gives. **Wickra fast**
 is the opt-in `batch_fast`: SIMD kernels that reorder the arithmetic and agree
 with `batch` to within a few units in the last place, with the same `NaN`
 placement and the same result on every platform. We show the full field rather
@@ -149,8 +155,8 @@ than cherry-pick.
 
 <BenchmarkBar :rows="batch" :decimals="1" />
 
-> All five libraries are measured in the **same Python 3.12 run** as Wickra (no
-> CI-vs-desktop mix). The fast batch leads every row, tulipy's SIMD C included;
+> All four libraries are measured in the **same Python 3.12 run** as Wickra (no
+> CI-vs-desktop mix), TA-Lib in version 0.6.8. The fast batch leads every row, tulipy's SIMD C included;
 > the exact batch beats TA-Lib on RSI, MACD and ATR, and `pandas-ta` and `finta`
 > trail across the board. A contiguous `float64` NumPy array or `array.array('d')`
 > of 8 192 values or more is read in place, without a copy. talipp is excluded
@@ -171,7 +177,7 @@ streaming's bits fixes the order of the additions.
 geometric-Brownian-motion feed, seed 42, BenchmarkDotNet `ShortRun` on .NET 10,
 mean µs, lower = faster). Every library writes into a buffer the caller keeps:
 Wickra's `Batch` and `BatchFast` into a `Span`, QuanTAlib's span `Batch`,
-TA-Lib's output array:
+the output array of TA-Lib's .NET port (`TALib.NETCore` 0.5.0):
 
 <BenchmarkBar :rows="dotnetBatch" :decimals="0" />
 
