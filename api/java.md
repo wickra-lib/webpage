@@ -21,14 +21,14 @@ platform; there is nothing to compile.
 <dependency>
   <groupId>org.wickra</groupId>
   <artifactId>wickra</artifactId>
-  <version>2.2.1</version>
+  <version>2.2.2</version>
 </dependency>
 ```
 
 Gradle (Kotlin DSL):
 
 ```kotlin
-implementation("org.wickra:wickra:2.2.1")
+implementation("org.wickra:wickra:2.2.2")
 ```
 
 - **Distribution:** Maven Central (`org.wickra:wickra`), native libraries bundled

@@ -21,7 +21,7 @@ WebAssembly via `wasm-bindgen`, for any modern browser. The npm package is
 wasm-pack's `bundler` build: its entry module imports the `.wasm` file directly,
 so it needs a bundler that resolves such imports.
 
-- **Latest:** [`wickra-wasm 2.2.1`](https://www.npmjs.com/package/wickra-wasm)
+- **Latest:** [`wickra-wasm 2.2.2`](https://www.npmjs.com/package/wickra-wasm)
 - **Size:** the `.wasm` with all 515 indicators is 2.0 MB, about 450 KB gzipped
 - **Try it live:** [Demo page](/demo)
 

@@ -22,7 +22,7 @@ pre-built `abi3` wheel per platform, for every CPython from 3.9: Linux (glibc an
 musl), macOS and Windows, x86_64 and arm64 each. NumPy is an optional
 extra (`pip install wickra[numpy]`) for zero-copy interop.
 
-- **Latest:** [`wickra 2.2.1`](https://pypi.org/project/wickra/)
+- **Latest:** [`wickra 2.2.2`](https://pypi.org/project/wickra/)
 - **Supported Python:** 3.9 and newer; CI tests 3.9, 3.11, 3.12 and 3.13
 
 ## Batch — TA-Lib-style over a series

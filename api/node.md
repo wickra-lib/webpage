@@ -20,7 +20,7 @@ The package ships native bindings (built with napi-rs) and pulls in
 the right platform subpackage automatically — no `node-gyp`, no
 post-install build step.
 
-- **Latest:** [`wickra 2.2.1`](https://www.npmjs.com/package/wickra)
+- **Latest:** [`wickra 2.2.2`](https://www.npmjs.com/package/wickra)
 - **Supported Node:** 22 or newer (CI runs 22 and 24), on Linux (glibc),
   macOS and Windows, x64 and arm64 each.
 
