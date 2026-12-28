@@ -1,5 +1,6 @@
 ---
-title: Live demo
+title: "Wickra live demo — technical indicators in your browser"
+titleTemplate: false
 description: Run any Wickra indicator over a generated price series — straight in your browser, powered by the wickra-wasm bundle from npm.
 ---
 
@@ -28,7 +29,7 @@ pattern markers — it is the same Rust kernel computing it tick by tick.
 1. A pseudo-random walk generates a synthetic **OHLCV candle** stream
    (start = 100), shaped live by the **Volatility** and **Trend**
    sliders.
-2. The wickra-wasm bundle is fetched once (~80 KB gzipped) and the
+2. The wickra-wasm bundle is fetched once (its `.wasm` is about 450 KB gzipped) and the
    indicator class you pick is instantiated.
 3. Every candle is fed into the indicator through its native input —
    close, full OHLC, high/low, or close + volume — in a single O(1)
@@ -56,9 +57,8 @@ The chart on this page is ~450 lines of Vue + lightweight-charts; the
 indicator math is one constructor call and `update()` per tick.
 
 ```javascript
-import init, { RSI } from 'wickra-wasm'
+import { RSI } from 'wickra-wasm'
 
-await init()                    // fetches the .wasm bundle
 const rsi = new RSI(14)
 
 for (const price of liveFeed) {

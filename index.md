@@ -4,12 +4,14 @@ title: Wickra — streaming-first technical indicators in Rust
 titleTemplate: false
 
 hero:
-  name: "Wickra"
+  name: "Wickra "
   text: "Streaming-first technical indicators."
   tagline: "515 indicators with a Rust core, native Python, Node.js, WASM + C ABI hub → C, C++, C#, Go, Java, R. Same code for backtest and live tick. Install-free."
   image:
     src: /wickra-mark.svg
     alt: Wickra
+    width: 320
+    height: 320
   actions:
     - theme: alt
       text: Wiki
@@ -36,13 +38,13 @@ features:
     details: "pip install wickra works on Windows without a C toolchain. So does npm install wickra. And cargo add wickra. Zero system deps — and zero third-party packages, in every language. Not even NumPy."
   - icon: 🧪
     title: 100 % covered
-    details: Reference-value tests for every indicator, plus property tests for the streaming invariants. CI runs 28 checks across three OSes.
+    details: Reference-value tests for every indicator, plus property tests for the streaming invariants. CI runs them on Linux, macOS and Windows.
   - icon: 🔄
     title: batch == streaming
     details: Feed prices one by one or hand the whole vector at once — same numeric output, same warmup, same NaN profile. Pinned by tests.
   - icon: 🌐
-    title: Identical in every language
-    details: All 515 indicators are replayed through all 10 languages (Rust, Python, Node.js, WASM, C, C++, C#, Go, Java, R) and checked bit-for-bit against the Rust reference — golden fixtures, in CI.
+    title: One result in every language
+    details: All 515 indicators are replayed in CI through Rust, Python, Node.js, WASM, C, C++, C#, Go, Java and R and compared with the Rust core's recorded values. 462 are plain IEEE-754 arithmetic with the same bits everywhere; 53 call the platform's math library, whose last bit may differ.
   - icon: 📈
     title: Native data layer
     details: "A CSV candle reader, tick-to-candle aggregator, timeframe resampler, live Binance WebSocket feed and historical REST fetcher — native in all 10 languages, pulling zero third-party packages. No pandas, no ws, no jackson."
@@ -86,9 +88,8 @@ for price in live_feed {
     }
 }`
 
-const wasmCode = `import init, { RSI } from 'wickra-wasm'
+const wasmCode = `import { RSI } from 'wickra-wasm'
 
-await init()
 const rsi = new RSI(14)
 for (const price of liveFeed) {
   const v = rsi.update(price)
@@ -167,6 +168,18 @@ const snippetTabs = [
 
 <InstallTabs :tabs="snippetTabs" />
 
+## Who it is for {#use-cases}
+
+The same indicator object serves three workflows without a code change. For
+**live trading**, the optional Binance Spot WebSocket adapter pushes ticks
+straight into an indicator that updates in constant time, so per-tick latency
+stays flat even after a session has run for hours. For **backtesting**, you can
+replay a full history through that very same struct and trust that batch and
+streaming produce identical output — the equivalence is pinned by
+reference-value tests. For **research**, the Rust core and the Python, Node.js,
+WASM, C, C++, C#, Go, Java and R bindings all share one implementation, so a notebook prototype and a
+production service in another language run the same formulas.
+
 ## Requirements {#requirements}
 
 The minimum supported version per language — prebuilt packages need only the
@@ -191,19 +204,20 @@ detail — runtime vs. build-from-source, per-language notes — is on the
 
 ## Why streaming-first matters {#why}
 
-A batch-only library recomputes its full indicator over every historical bar
-each time a new tick arrives. With a 5 000-bar history that's 5 001 work
+A function over an array walks every historical bar again each time a new tick
+arrives. With a 5 000-bar history that's 5 001 steps
 instead of 1. Wickra holds the indicator state in a struct and advances it
 by one update per tick — the cost stays flat as your history grows.
 
-| Library scenario | Cost per tick (5 000-bar history) |
+| RSI(14) from Python | Cost per tick (5 000-bar history) |
 |---|---|
-| Wickra (streaming RSI(14))     | **0.061 µs** ⚡ |
-| talipp     (streaming RSI(14)) | 0.95 µs (16× slower) |
-| TA-Lib     (re-batch RSI(14))  | 298 µs (≈ 4 900× slower at this size) |
+| Wickra, `update`                         | **0.068 µs** ⚡ |
+| talipp, incremental                      | 1.11 µs (16× slower) |
+| TA-Lib 0.6.8, `talib.RSI` called again   | 265 µs (3 900× slower at this size) |
 
-The streaming gap widens linearly with history length — see the
-[benchmark page](/benchmarks) for the full table.
+The gap to the repeated call widens linearly with history length. TA-Lib has
+had a streaming API of its own since its 0.8 line, which keeps state as well and
+is not measured here; the [benchmark page](/benchmarks) has the full table.
 
 ### How the benchmark is measured {#methodology}
 
@@ -216,18 +230,6 @@ Rust kernel. Reproduced on a Windows 11 / AMD Ryzen 9 9950X machine with Rust
 1.92 in release profile — read the values as **relative speedups on identical
 input**, not as an absolute performance contract, since CPU, memory clock, and
 runtime versions all move the absolutes.
-
-### Who streaming-first is for {#use-cases}
-
-The same indicator object serves three workflows without a code change. For
-**live trading**, the optional Binance Spot WebSocket adapter pushes ticks
-straight into an indicator that updates in constant time, so per-tick latency
-stays flat even after a session has run for hours. For **backtesting**, you can
-replay a full history through that very same struct and trust that batch and
-streaming produce identical output — the equivalence is pinned by
-reference-value tests. For **research**, the Rust core and the Python, Node.js,
-WASM, C, C++, C#, Go, Java and R bindings all share one implementation, so a notebook prototype and a
-production service compute the exact same numbers.
 
 ## The Wickra ecosystem {#ecosystem}
 
@@ -255,7 +257,7 @@ wickra-<name>`, `cargo install wickra-<name>`, …) and has its own site.
 |---|---|
 | [**Backtest**](https://backtest.wickra.org) | Streaming-native, event-driven backtester where a backtest and a live run over the same JSON spec are byte-identical. |
 | [**Screener**](https://screener.wickra.org) | Scan thousands of symbols in parallel against a JSON condition tree over 495 streaming indicators. |
-| [**Darwin**](https://darwin.wickra.org) | Evolutionary strategy search at millions of backtests per second, mutating and crossing JSON specs across the 495-indicator space. |
+| [**Darwin**](https://darwin.wickra.org) | Evolutionary strategy search at hundreds of thousands of backtests per second, mutating and crossing JSON specs across the 495-indicator space. |
 | [**Gym**](https://gym.wickra.org) | A Gymnasium-compatible, microstructure-aware backtest environment with O(1) steps for deterministic RL rollouts. |
 | [**Impact**](https://impact.wickra.org) | The backtester that knows you would have moved the market — agent-based fills on the real historical L2 order book. |
 
@@ -283,7 +285,7 @@ wickra-<name>`, `cargo install wickra-<name>`, …) and has its own site.
 
 | Product | What it does |
 |---|---|
-| [**Compile**](https://compile.wickra.org) | Compile a strategy spec into a standalone deployable — a WASM module, a self-contained binary, or a `no_std` artifact. |
+| [**Compile**](https://compile.wickra.org) | Turn a strategy spec into a Rust project that is ready to build — for WebAssembly, as a native program, or as a `no_std` library. |
 | [**Embed**](https://embed.wickra.org) | Allocation-free, `no_std` streaming indicators for bare-metal and HFT, byte-for-byte identical to the core. |
 | [**Pico**](https://pico.wickra.org) | The O(1) indicator core running bare-metal on a $5 Raspberry Pi Pico — the LED blinks on the EMA cross. |
 
@@ -311,5 +313,49 @@ re-exported by every binding, and pinned by reference-value tests.
 | Price Statistics | Typical Price, Median Price, Weighted Close, Linear Regression, LR Slope, Z-Score, LR Angle |
 
 [See the full per-indicator deep-dives in the docs →](https://docs.wickra.org/Indicators-Overview)
+
+## Frequently asked {#faq}
+
+### Does installing Wickra need a compiler or NumPy?
+
+No. Python, Node.js, Rust, WASM, C#, Java and C ship prebuilt — `pip install
+wickra` works on Windows without a C toolchain and pulls no third-party
+package, not even NumPy. Go (cgo) and R build against a C compiler.
+
+### Do batch and streaming give the same numbers?
+
+Yes. Feeding prices one by one or handing over the whole series gives the same
+values, the same warmup and the same NaN profile; reference-value tests pin it.
+
+### Do all the languages compute the same values?
+
+Yes, because there is one implementation, in Rust, which every language calls.
+For the 53 indicators that take a logarithm, a sine or an exponential, the last
+bit can depend on the platform's math library; CI therefore compares each
+language with the Rust core to a tolerance, given in the
+[docs FAQ](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values).
+
+### How do I move over from TA-Lib?
+
+The [TA-Lib migration guide](https://docs.wickra.org/TA-Lib-Migration) maps
+TA-Lib's function names and arguments to Wickra's indicators.
+
+### Is Wickra a trading system?
+
+No. It is an indicator library: its values are deterministic transforms of the
+input data, not financial advice, and any live use is at your own risk.
+
+## Support and maintainers {#support}
+
+Wickra is maintained by [kingchenc](https://github.com/kingchenc) and developed
+in the open at [wickra-lib](https://github.com/wickra-lib). Questions, bugs and
+feature requests go to the
+[issue tracker](https://github.com/wickra-lib/wickra/issues); security problems
+are reported privately as described on the [security page](/security). Every
+release is tagged and published by CI from the same pipeline to crates.io, PyPI,
+npm, NuGet, Maven Central, the Go module proxy and r-universe, with its changes
+in the [changelog](https://github.com/wickra-lib/wickra/blob/main/CHANGELOG.md).
+The code is dual-licensed under MIT or Apache-2.0. More on the project and the
+choices behind it on the [about page](/about).
 
 </div>

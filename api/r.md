@@ -1,24 +1,30 @@
 ---
-title: R API
+title: "Wickra for R — streaming technical indicators package"
+titleTemplate: false
 description: Wickra in R — install the .Call binding, indicator constructors with update/batch/reset, batch + streaming, and named-vector multi-output over the C ABI.
 ---
 
 # R
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** testthat runs
+> [`test-golden-all.R`](https://github.com/wickra-lib/wickra/blob/main/bindings/r/tests/testthat/test-golden-all.R)
+> over every constructor. R reads the input decimals with its own parser, a last bit apart
+> from Rust's on arm64, so four indicators that subtract nearly equal numbers (`Adl`,
+> `ChaikinOscillator`, `EffectiveSpread`, `IntradayIntensity`) are held to `1e-9` here; the
+> [general tolerances](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)
+> cover the rest.
 
 The R binding is a `.Call` shim on the C ABI hub (not extendr). It compiles a
 thin C glue layer against the prebuilt Wickra C ABI library and exposes all 515
 indicators as constructors.
 
-```bash
-cargo build -p wickra-c --release
-WICKRA_INCLUDE_DIR="$PWD/bindings/c/include" WICKRA_LIB_DIR="$PWD/target/release" \
-  R CMD INSTALL bindings/r
+```r
+install.packages("wickra", repos = "https://wickra-lib.r-universe.dev")
 ```
 
-- **Distribution:** R package (r-universe / source install); the native library
-  is bundled per platform.
+- **Distribution:** R package on r-universe. Its `configure` script downloads the
+  release's C ABI library for the platform and bundles it into the installed
+  package; the glue needs a C compiler (Rtools on Windows).
 - **Built on:** the [C ABI hub](/api/c) through R's native `.Call` interface, with
   C glue + R wrappers generated from `wickra.h`.
 - **Memory model:** the handle is an R external pointer freed by a registered
@@ -34,7 +40,7 @@ library(wickra)
 
 sma <- Sma(14)             # errors on invalid params
 w <- warmup_period(sma)    # updates until ready: 14
-v <- update(sma, 42)       # NA while warming up
+v <- update(sma, 42)       # NaN while warming up
 ready <- is_ready(sma)     # FALSE until warmed up
 reset(sma)
 ```
@@ -57,7 +63,7 @@ for (price in feed) {
 
 ```r
 ema <- Ema(20)
-values <- batch(ema, prices) # NA at warmup positions
+values <- batch(ema, prices) # NaN at warmup positions
 ```
 
 ## Multi-output indicators
@@ -76,8 +82,19 @@ for (price in feed) {
 }
 ```
 
-Candle-input indicators take OHLCV plus a timestamp, e.g.
-`update(atr, open, high, low, close, volume, timestamp)`.
+## Indicators over candles
+
+`update` takes the bar's columns one after the other, as
+[`examples/r/backtest.R`](https://github.com/wickra-lib/wickra/blob/main/examples/r/backtest.R)
+does with the rows of a data frame:
+
+```r
+atr <- Atr(14)
+for (i in seq_len(nrow(bars))) {
+  b <- bars[i, ]
+  last_atr <- update(atr, b$open, b$high, b$low, b$close, b$volume, b$timestamp)
+}
+```
 
 ## More
 

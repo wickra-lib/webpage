@@ -1,11 +1,15 @@
 ---
-title: C API
-description: Wickra in C / C++ — link the generated wickra.h, the five-function opaque-handle shape, batch + streaming, and the wickra.hpp RAII wrapper.
+title: "Wickra for C and C++ — technical indicators over a C ABI"
+titleTemplate: false
+description: "Wickra for C and C++: wickra.h and the wickra.hpp RAII wrapper over a prebuilt library — 515 indicators, opaque handles, batch and streaming."
 ---
 
 # C / C++
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **Verified against the Rust reference.** One source file,
+> [`golden_test.c`](https://github.com/wickra-lib/wickra/blob/main/examples/c/golden_test.c),
+> calls all 515 indicators through `wickra.h` and compares each value with the Rust core's
+> recorded output (relative tolerance `1e-6`). CI compiles it twice, as C and as C++.
 
 The C ABI is the hub every other C-capable language links against. It ships as a
 pre-built shared/static library plus a generated header, `wickra.h`.

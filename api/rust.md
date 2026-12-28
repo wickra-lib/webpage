@@ -1,11 +1,16 @@
 ---
-title: Rust API
-description: Wickra in Rust — cargo add wickra, the Indicator trait, batch + streaming, and the optional live Binance feed.
+title: "Wickra for Rust — streaming technical indicators crate"
+titleTemplate: false
+description: "Wickra for Rust: cargo add wickra — 515 O(1) streaming technical indicators, batch and tick-by-tick from the same struct, no unsafe, no system deps."
 ---
 
 # Rust
 
-> **Verified against the Rust reference.** Every one of Wickra's 515 indicators is replayed through all 10 languages and checked bit-for-bit against the Rust core's golden fixtures in CI — the math here is provably identical to every other binding ([how](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values)).
+> **This crate is the reference.** The
+> [`gen_golden`](https://github.com/wickra-lib/wickra/blob/main/examples/rust/src/bin/gen_golden.rs)
+> binary records what all 515 indicators compute here, and the other languages are
+> [compared with that record](https://docs.wickra.org/FAQ#do-all-the-language-bindings-compute-the-same-values).
+> CI runs it again on every change and fails when a value moved without a new recording.
 
 ```bash
 cargo add wickra
@@ -24,9 +29,9 @@ builds you can depend on `wickra-core` directly and pick features with
 ## The `Indicator` trait
 
 Every indicator implements `Indicator<Input = f64, Output = …>` (or
-`Candle` input for OHLCV-aware ones). One trait, four methods:
-`update`, `reset`, `is_ready`, `warmup_period`. Batch is the same trait
-with a default `batch` provided by `BatchExt`.
+`Candle` input for OHLCV-aware ones). One trait, five methods:
+`update`, `reset`, `is_ready`, `warmup_period` and `name`. `BatchExt` adds
+`batch` to every implementor.
 
 ```rust
 use wickra::{Indicator, BatchExt, Ema, Rsi};
@@ -56,7 +61,7 @@ feeding any sequence one tick at a time produces the same `Vec` as one
 the second one is ready.
 
 ```rust
-use wickra::{Chain, Ema, Rsi};
+use wickra::{Chain, Ema, Indicator, Rsi};
 
 // RSI(7) on top of EMA(14).
 let mut chain = Chain::new(Ema::new(14)?, Rsi::new(7)?);
@@ -87,14 +92,14 @@ while let Some(event) = stream.next_event().await? {
 The connector reconnects on dropped sockets, applies a read timeout
 and frame-size caps, and tracks a closed flag so a deliberately closed
 stream is not reused. Since `0.2.5`, `BinanceConfig` lets you point at
-Binance Testnet (`wss://testnet.binance.vision`) or tune the timing:
+Binance Testnet (`wss://stream.testnet.binance.vision`) or tune the timing:
 
 ```rust
 use std::time::Duration;
 use wickra_data::live::binance::{BinanceConfig, BinanceKlineStream, Interval};
 
 let cfg = BinanceConfig {
-    base_url: "wss://testnet.binance.vision".into(),
+    base_url: "wss://stream.testnet.binance.vision".into(),
     read_timeout: Duration::from_secs(60),
     ..BinanceConfig::default()
 };

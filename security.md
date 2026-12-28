@@ -1,6 +1,7 @@
 ---
-title: Security
-description: How to report a security vulnerability in Wickra — private disclosure via GitHub's security advisories or support@wickra.org, what to include, and what to expect.
+title: "Wickra security policy — report a vulnerability"
+titleTemplate: false
+description: "Report a security vulnerability in Wickra privately — via GitHub's security advisories or support@wickra.org — and what to expect after you do."
 ---
 
 # Security
